@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas - Animated Greeting Card</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --red-dark: #6b0f1a;
+      --red-bright: #c1121f;
+      --green-dark: #0b3b24;
+      --green-mid: #145a32;
+      --gold: #ffd166;
+      --gold-bright: #ffe699;
+      --cream: #fffdf7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #1b4332 0%, #081c15 55%, #040d0a 100%);
+      color: var(--cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 72px 16px 32px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Snowfall Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Background Original Smiling Santa Vector */
+    .bg-santa-layer {
+      position: fixed;
+      bottom: -15px;
+      right: -10px;
+      width: clamp(230px, 42vw, 370px);
+      opacity: 0.34;
+      pointer-events: none;
+      z-index: 1;
+      animation: santaGentleBob 4.5s ease-in-out infinite;
+      filter: drop-shadow(0 0 25px rgba(255, 209, 102, 0.25));
+    }
+
+    @keyframes santaGentleBob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-12px) rotate(2deg); }
+    }
+
+    .santa-wave-arm {
+      transform-origin: 65px 155px;
+      animation: waveHand 2.6s ease-in-out infinite;
+    }
+
+    @keyframes waveHand {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-16deg); }
+    }
+
+    /* Top Twinkling Christmas Lights */
+    .lightrope {
+      position: fixed;
+      top: -10px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      list-style: none;
+      z-index: 10;
+      pointer-events: none;
+      padding: 0 6px;
+    }
+
+    .lightrope::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 0;
+      width: 100%;
+      height: 14px;
+      border-bottom: 2px solid #1e2d24;
+      border-radius: 50%;
+    }
+
+    .lightrope li {
+      position: relative;
+      width: 14px;
+      height: 24px;
+      border-radius: 50%;
+      margin-top: 16px;
+      animation-fill-mode: both;
+      animation-iteration-count: infinite;
+    }
+
+    .lightrope li::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 3px;
+      width: 8px;
+      height: 7px;
+      background: #222;
+      border-radius: 2px;
+    }
+
+    .lightrope li:nth-child(4n+1) {
+      background: #ff3b3b;
+      box-shadow: 0 4px 18px 4px rgba(255, 59, 59, 0.85);
+      animation: flashRed 1.8s infinite;
+    }
+
+    .lightrope li:nth-child(4n+2) {
+      background: #ffd166;
+      box-shadow: 0 4px 18px 4px rgba(255, 209, 102, 0.85);
+      animation: flashGold 2.1s infinite;
+    }
+
+    .lightrope li:nth-child(4n+3) {
+      background: #2ec4b6;
+      box-shadow: 0 4px 18px 4px rgba(46, 196, 182, 0.85);
+      animation: flashGreen 1.6s infinite;
+    }
+
+    .lightrope li:nth-child(4n+4) {
+      background: #ff9f1c;
+      box-shadow: 0 4px 18px 4px rgba(255, 159, 28, 0.85);
+      animation: flashGold 2.4s infinite;
+    }
+
+    @keyframes flashRed {
+      0%, 100% { opacity: 1; transform: scale(1.05); }
+      50% { opacity: 0.35; transform: scale(0.95); }
+    }
+
+    @keyframes flashGold {
+      0%, 100% { opacity: 0.4; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    @keyframes flashGreen {
+      0%, 100% { opacity: 1; transform: scale(1.05); }
+      50% { opacity: 0.3; transform: scale(0.95); }
+    }
+
+    /* Main Container */
+    .wrapper {
+      width: 100%;
+      max-width: 480px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Christmas Card */
+    .card {
+      position: relative;
+      background: linear-gradient(145deg, rgba(193, 18, 31, 0.93) 0%, rgba(107, 15, 26, 0.95) 60%, rgba(74, 7, 16, 0.96) 100%);
+      border: 3px solid var(--gold);
+      border-radius: 24px;
+      padding: 28px 22px 26px;
+      text-align: center;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.65),
+        inset 0 0 25px rgba(255, 209, 102, 0.25);
+      overflow: hidden;
+      animation: cardFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Decorative Inner Gold Border */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1.5px dashed rgba(255, 209, 102, 0.6);
+      border-radius: 16px;
+      pointer-events: none;
+    }
+
+    /* Subtle Smiling Santa Watermark inside Card Corner */
+    .card-santa-peek {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 6px;
+      animation: peekBounce 2.8s ease-in-out infinite;
+    }
+
+    @keyframes peekBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.04); }
+    }
+
+    .merry-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.8rem, 11vw, 3.8rem);
+      color: var(--gold);
+      line-height: 1.1;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 209, 102, 0.45);
+      margin-bottom: 8px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 8px auto 14px;
+      color: var(--gold-bright);
+      font-size: 0.9rem;
+    }
+
+    .divider span {
+      height: 1.5px;
+      width: 55px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* Big Highlighted Name in Center */
+    .recipient-name {
+      font-size: clamp(1.9rem, 8vw, 2.7rem);
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 10%, var(--gold) 55%, #f4a261 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+      word-wrap: break-word;
+      margin: 6px 0 14px;
+      padding: 4px 8px;
+      transition: transform 0.25s ease;
+    }
+
+    .custom-message {
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: #fff8e7;
+      background: rgba(11, 59, 36, 0.65);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-top: 6px;
+      word-wrap: break-word;
+    }
+
+    .card-footer-ornament {
+      margin-top: 16px;
+      font-size: 0.82rem;
+      letter-spacing: 2px;
+      color: var(--gold-bright);
+      opacity: 0.9;
+    }
+
+    /* Live Customization Controls */
+    .controls {
+      background: rgba(11, 59, 36, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 209, 102, 0.45);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 2px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .input-group label {
+      font-size: 0.82rem;
+      color: #d8f3dc;
+      font-weight: 500;
+    }
+
+    .input-group input,
+    .input-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 209, 102, 0.4);
+      background: rgba(4, 24, 15, 0.85);
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-group input:focus,
+    .input-group textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2);
+    }
+
+    .input-group textarea {
+      resize: none;
+      min-height: 68px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold) 0%, #f4a261 100%);
+      color: #3d080e;
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, #d62828 0%, #9b111e 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 209, 102, 0.4);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--gold);
+      color: #3d080e;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      z-index: 20;
+      transition: transform 0.3s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 380px) {
+      body {
+        padding-top: 64px;
+      }
+      .card {
+        padding: 24px 16px 22px;
+      }
+      .lightrope li:nth-child(even) {
+        display: none;
+      }
+      .bg-santa-layer {
+        width: 210px;
+        opacity: 0.28;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Original Smiling Santa Vector Illustration (Non-Copyrighted Geometric Art) -->
+  <div class="bg-santa-layer" aria-hidden="true">
+    <svg viewBox="0 0 240 260" fill="none" xmlns="http://w3.org">
+      <!-- Waving Left Arm -->
+      <g class="santa-wave-arm">
+        <path d="M72 152 C42 135, 28 112, 34 94" stroke="#D62828" stroke-width="22" stroke-linecap="round"/>
+        <circle cx="34" cy="92" r="12" fill="#FFFFFF"/>
+        <circle cx="32" cy="84" r="10" fill="#FFD166"/>
+      </g>
+      <!-- Coat Body -->
+      <path d="M55 255 C55 175, 185 175, 185 255 Z" fill="#C1121F"/>
+      <!-- Coat Center White Trim -->
+      <rect x="112" y="165" width="16" height="90" rx="8" fill="#FFFFFF"/>
+      <!-- Gold Belt & Buckle -->
+      <rect x="64" y="212" width="112" height="14" rx="4" fill="#1B1B1B"/>
+      <rect x="108" y="208" width="24" height="22" rx="4" stroke="#FFD166" stroke-width="4" fill="none"/>
+      <!-- Face -->
+      <circle cx="120" cy="108" r="42" fill="#FCD5B5"/>
+      <!-- Rosy Cheeks -->
+      <circle cx="96" cy="116" r="7" fill="#F28482" opacity="0.7"/>
+      <circle cx="144" cy="116" r="7" fill="#F28482" opacity="0.7"/>
+      <!-- Happy Smiling Eyes -->
+      <path d="M100 100 Q106 92 112 100" stroke="#2B2D42" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <path d="M128 100 Q134 92 140 100" stroke="#2B2D42" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <!-- Big Fluffy Beard -->
+      <path d="M76 112 C72 155, 95 182, 120 184 C145 182, 168 155, 164 112 C152 126, 88 126, 76 112 Z" fill="#FFFFFF"/>
+      <!-- Mustache -->
+      <path d="M120 120 C108 114, 92 120, 90 130 C102 132, 114 128, 120 123 C126 128, 138 132, 150 130 C148 120, 132 114, 120 120 Z" fill="#F8F9FA"/>
+      <!-- Cheerful Smile -->
+      <path d="M108 134 Q120 148 132 134" stroke="#C1121F" stroke-width="3.5" stroke-linecap="round" fill="#9B111E"/>
+      <!-- Cute Nose -->
+      <circle cx="120" cy="114" r="6.5" fill="#E63946"/>
+      <!-- Red Santa Hat -->
+      <path d="M78 82 C85 35, 155 30, 182 72 C165 74, 156 80, 158 84 Z" fill="#D62828"/>
+      <!-- White Hat Brim -->
+      <rect x="74" y="74" width="92" height="18" rx="9" fill="#FFFFFF"/>
+      <!-- Hat Pom-Pom -->
+      <circle cx="186" cy="74" r="11" fill="#FFFFFF"/>
+    </svg>
+  </div>
+
+  <!-- Background Snowfall -->
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- Top Twinkling String Lights -->
+  <ul class="lightrope" aria-hidden="true">
+    <li></li><li></li><li></li><li></li><li></li><li></li>
+    <li></li><li></li><li></li><li></li><li></li><li></li>
+    <li></li><li></li><li></li><li></li><li></li><li></li>
+  </ul>
+
+  <main class="wrapper">
+    <!-- Greeting Card -->
+    <section class="card" id="christmasCard">
+      <!-- Cute Smiling Santa Badge on Card -->
+      <div class="card-santa-peek" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://w3.org">
+          <circle cx="60" cy="60" r="54" fill="rgba(255, 209, 102, 0.16)" stroke="#FFD166" stroke-width="2"/>
+          <!-- Hat -->
+          <path d="M32 48 C38 18, 82 16, 96 42 C86 43, 82 47, 83 50 Z" fill="#E63946"/>
+          <circle cx="98" cy="43" r="7" fill="#FFFFFF"/>
+          <!-- Face -->
+          <circle cx="60" cy="64" r="24" fill="#FCD5B5"/>
+          <!-- Hat Brim -->
+          <rect x="31" y="44" width="58" height="11" rx="5.5" fill="#FFFFFF"/>
+          <!-- Smiling Eyes -->
+          <path d="M48 60 Q52 54 56 60" stroke="#2B2D42" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M64 60 Q68 54 72 60" stroke="#2B2D42" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Beard -->
+          <path d="M35 66 C33 92, 46 106, 60 107 C74 106, 87 92, 85 66 C76 74, 44 74, 35 66 Z" fill="#FFFFFF"/>
+          <!-- Smile & Nose -->
+          <circle cx="60" cy="67" r="4" fill="#E63946"/>
+          <path d="M52 77 Q60 86 68 77" stroke="#C1121F" stroke-width="2.5" stroke-linecap="round" fill="#9B111E"/>
+        </svg>
+      </div>
+
+      <h1 class="merry-title">Merry Christmas</h1>
+
+      <div class="divider">
+        <span></span>
+        ★
+        <span></span>
+      </div>
+
+      <div class="recipient-name" id="displayName">आपका नाम</div>
+
+      <p class="custom-message" id="displayMessage">
+        इस क्रिसमस आपके जीवन में खुशियाँ, शांति और अपार सफलता आए। आपको और आपके परिवार को हार्दिक शुभकामनाएँ!
+      </p>
+
+      <div class="card-footer-ornament">✦ SEASON'S GREETINGS ✦</div>
+    </section>
+
+    <!-- Live Input Controls -->
+    <section class="controls" aria-label="कार्ड कस्टमाइज़ करें">
+      <h2>कार्ड पर अपना नाम और संदेश लिखें</h2>
+
+      <div class="input-group">
+        <label for="nameInput">नाम लिखें (तुरंत अपडेट होगा):</label>
+        <input
+          type="text"
+          id="nameInput"
+          maxlength="30"
+          placeholder="यहाँ नाम लिखें (जैसे: राहुल शर्मा)"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="input-group">
+        <label for="messageInput">छोटा संदेश (Short Message):</label>
+        <textarea
+          id="messageInput"
+          maxlength="140"
+          placeholder="अपना क्रिसमस संदेश लिखें..."
+        ></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-gold" id="shareBtn">लिंक कॉपी करें</button>
+        <button type="button" class="btn btn-red" id="resetBtn">रीसेट करें</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">लिंक कॉपी हो गया! अब WhatsApp पर शेयर करें।</div>
+
+  <script>
+    const defaultName = "आपका नाम";
+    const defaultMessage = "इस क्रिसमस आपके जीवन में खुशियाँ, शांति और अपार सफलता आए। आपको और आपके परिवार को हार्दिक शुभकामनाएँ!";
+
+    const nameInput = document.getElementById("nameInput");
+    const messageInput = document.getElementById("messageInput");
+    const displayName = document.getElementById("displayName");
+    const displayMessage = document.getElementById("displayMessage");
+    const shareBtn = document.getElementById("shareBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const toast = document.getElementById("toast");
+
+    // Load name & message from URL parameters if shared
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("name")) {
+      const sharedName = params.get("name").slice(0, 30);
+      nameInput.value = sharedName;
+      displayName.textContent = sharedName;
+    }
+    if (params.get("msg")) {
+      const sharedMsg = params.get("msg").slice(0, 140);
+      messageInput.value = sharedMsg;
+      displayMessage.textContent = sharedMsg;
+    }
+
+    // Real-time update for Name
+    nameInput.addEventListener("input", () => {
+      const val = nameInput.value.trim();
+      displayName.textContent = val ? val : defaultName;
+      displayName.style.transform = "scale(1.04)";
+      clearTimeout(displayName._timer);
+      displayName._timer = setTimeout(() => {
+        displayName.style.transform = "scale(1)";
+      }, 150);
+    });
+
+    // Real-time update for Message
+    messageInput.addEventListener("input", () => {
+      const val = messageInput.value.trim();
+      displayMessage.textContent = val ? val : defaultMessage;
+    });
+
+    // Copy shareable link with custom name & message
+    shareBtn.addEventListener("click", async () => {
+      const url = new URL(window.location.href);
+      const currentName = nameInput.value.trim();
+      const currentMsg = messageInput.value.trim();
+
+      if (currentName) url.searchParams.set("name", currentName);
+      else url.searchParams.delete("name");
+
+      if (currentMsg) url.searchParams.set("msg", currentMsg);
+      else url.searchParams.delete("msg");
+
+      try {
+        await navigator.clipboard.writeText(url.toString());
+        showToast("लिंक कॉपी हो गया! अब दोस्तों को भेजें।");
+      } catch {
+        showToast("URL बार से लिंक कॉपी करें!");
+      }
+    });
+
+    // Reset button
+    resetBtn.addEventListener("click", () => {
+      nameInput.value = "";
+      messageInput.value = "";
+      displayName.textContent = defaultName;
+      displayMessage.textContent = defaultMessage;
+      window.history.replaceState({}, "", window.location.pathname);
+    });
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    // Smooth Snowfall Animation
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const flakeCount = Math.min(90, Math.floor(width / 6));
+    const flakes = Array.from({ length: flakeCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 3.2 + 1.2,
+      speedY: Math.random() * 1.3 + 0.6,
+      speedX: Math.random() * 0.6 - 0.3,
+      opacity: Math.random() * 0.6 + 0.3
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        ctx.fill();
+
+        f.y += f.speedY;
+        f.x += f.speedX + Math.sin(f.y * 0.015) * 0.3;
+
+        if (f.y > height) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width) f.x = 0;
+        if (f.x < 0) f.x = width;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    drawSnow();
+  </script>
+</body>
+</html>
